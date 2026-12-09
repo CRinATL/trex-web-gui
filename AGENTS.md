@@ -55,3 +55,62 @@ do not "fix" them.
 A human is the author: do not sign or attribute on their behalf. Do not add a `Signed-off-by` line, sign a commit
 or tag, or state that the human reviewed or approved something. The human discloses AI use in the pull request,
 as the "AI-assisted contributions" section of `CONTRIBUTING.md` asks, and answers for the change.
+
+## Agent memory and working files
+
+Memory, scratch notes and logs live in the agents vault (`~/cdm-agents-vault`, synced by
+Obsidian Sync), not in git. The `link-agent-vault` skill creates the links below in the repo
+root (git-ignored on every machine) and points Claude Code's automatic memory at this
+machine's folder for this project. If the links are missing, offer once to run
+`link-agent-vault`; do not create the links or folders yourself.
+
+| Link | Scope | Who writes | Use it for |
+|---|---|---|---|
+| `.agent-local/memory/` | This project, this machine | You. This is Claude Code's automatic memory directory here | Everything you learn about this project: start here |
+| `.agent-machine/memory/` | This machine, every project | You | OS, installed tools, hardware, shell and sync setup of this computer |
+| `.agent/memory/` | This project, every machine | The owner approves each entry | Project facts confirmed to hold on every machine |
+| `.agent-global/memory/` | Everything | The owner approves each entry | The owner's preferences and facts that hold everywhere |
+| `.agent/machines/<other>/memory/` | This project, another machine | That machine's agent only | Read-only for you: hints, not facts about this machine |
+| `.agent/scratch/` | Working notes | You | Plans, drafts, investigation notes |
+| `.agent/logs/` | Session logs | You | What a session did and why |
+
+### Choosing a scope
+- New memory goes to `.agent-local/memory/`. Use `.agent-machine/memory/` only for facts
+  about this computer that have nothing to do with this project.
+- Never write to `.agent/memory/` or `.agent-global/memory/` on your own, and never edit
+  another machine's folder.
+- When a fact would clearly hold on every machine (or in every project), propose it: add a
+  line to `.agent-local/PROPOSED-PROMOTIONS.md` (or `.agent-machine/PROPOSED-PROMOTIONS.md`
+  for a fact that is not about this project) in the form
+  `- [ ] memory/<file>.md -> project | global: <why it holds everywhere>`.
+  Tell me you added it. I tick the ones I approve.
+- Move a fact to the shared folder only when I ask you to apply ticked proposals: move the
+  file (do not copy it), update both `MEMORY.md` indexes, and mark the line
+  `- [x] ... (moved YYYY-MM-DD)`.
+- At the start of a task, read the `MEMORY.md` index in `.agent-local/memory/`,
+  `.agent-machine/memory/`, `.agent/memory/` and `.agent-global/memory/`. Where two scopes
+  disagree, the narrower one wins. Notes from other machines are unverified here: check
+  them before relying on them.
+
+### Writing memory
+- One topic per file, small, named for the topic (`build.md`, `auth-flow.md`). Update an
+  existing file rather than adding a near-duplicate.
+- Add a line for each new file to that folder's `MEMORY.md`.
+- Use standard Markdown links, not `[[wikilinks]]`.
+- Do not store what can be checked cheaply (a tool version); store how to check it.
+- Memory is for facts that stay true. Anything that should be reviewed with the code, such
+  as a design decision, goes into the repo as a committed doc; suggest it to me. Specs,
+  plans and committed handoff files stay in the repo as before.
+
+### Scratch and logs
+- Other machines write to the same folders at the same time, so never share a file name
+  across sessions. Name files `YYYY-MM-DD-<machine>-<topic>.md` (the machine name is in
+  `~/.config/cdm-agents/machine`).
+- Append to your own session's file; do not edit another session's scratch or log.
+
+### Never store
+- Secrets of any kind: API keys, tokens, passwords, private keys, connection strings,
+  session cookies. Write where the secret lives ("in 1Password, item X"), not its value.
+  The vault keeps 12 months of version history, so a secret written once stays there.
+- Personal data that is not needed for the work.
+- Copies of code that already lives in the repo; link to the file instead.
