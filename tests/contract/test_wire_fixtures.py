@@ -879,14 +879,14 @@ def capture_emu(fake_emu, tmp_path) -> tuple[dict, dict, dict, dict]:
                 msgs["connected"] = normalise_emu(m)
         assert normalise_emu(r.json()) == msgs["connected"]
         got = {}
-        for name, path, params in (
+        for name, path, query in (
                 ("namespaces", "/api/emu/namespaces", {}),
                 ("clients", "/api/emu/clients", {"vport": 1, "limit": 2}),
                 ("ctx", "/api/emu/counters", {"scope": "ctx"}),
                 ("ns", "/api/emu/counters", {"scope": "ns", "vport": 1}),
                 ("client", "/api/emu/counters", {"scope": "client", "vport": 1, "mac": "00:00:00:01:00:01"}),
                 ("meta", "/api/emu/counters", {"scope": "ctx", "meta": "true"})):
-            resp = c.get(path, params=params)
+            resp = c.get(path, params=query)
             assert resp.status_code == 200, (path, resp.text)
             got[name] = resp.json()
         load = c.post("/api/emu/profile/load",
