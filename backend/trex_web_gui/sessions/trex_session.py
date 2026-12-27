@@ -211,7 +211,7 @@ class TrexSession(PortConfigCommands, CaptureCommands):
                     self._error = err.message
                     self._set(SessionState.DISCONNECTED)
                 raise err from control
-            client, info = control
+            client, info = result.result()               # == control, which mypy 2.5 narrows to Any
             if isinstance(rdr, BaseException):
                 err = trexapi.translate(rdr)             # _connect_reader_blocking released the reader
                 self._log_connect_failure(p, err, failure_level)
